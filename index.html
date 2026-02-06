@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maestro de Ajedrez: El Método Chandler-Kasparov</title>
+    <style>
+        :root {
+            --primary: #1a2a3a;
+            --secondary: #f8f9fa;
+            --accent: #d4af37; /* Dorado para éxito */
+            --danger: #c0392b;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #e5e7eb;
+            color: var(--primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        nav {
+            background: #2c3e50;
+            padding: 10px;
+            position: sticky;
+            top: 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        nav a:hover { background: var(--accent); color: black; }
+
+        .main-content {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .category-box {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .exercise-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .exercise-item:hover { background: #f9f9f9; }
+
+        .check-box {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .completed .check-box {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .completed span {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏆 Academia Superior de Ajedrez</h1>
+    <p>Inspirado en Chandler, Kasparov y Paidotribo</p>
+</header>
+
+<nav>
+    <a href="#un1">1. Movimientos</a>
+    <a href="#un2">2. Reglas</a>
+    <a href="#un3">3. Tácticas</a>
+    <a href="#un4">4. Mates</a>
+</nav>
+
+<div class="main-content">
+    <div class="progress-bar">
+        <div id="progress" class="progress-fill"></div>
+    </div>
+    <p style="text-align: center;">Tu progreso total: <span id="progress-text">0</span>%</p>
+
+    <section id="un1">
+        <h2>📍 Unidad 1: Movimiento de Piezas</h2>
+        <div class="grid-container" id="container-movimientos"></div>
+    </section>
+
+    <section id="un2">
+        <h2>⭐ Unidad 2: Reglas Especiales</h2>
+        <div class="grid-container" id="container-reglas"></div>
+    </section>
+
+    <section id="un3">
+        <h2>⚔️ Unidad 3: Patrones Tácticos (50 Temas)</h2>
+        <div class="grid-container" id="container-tacticas"></div>
+    </section>
+
+    <section id="un4">
+        <h2>🏁 Unidad 4: Patrones de Mate (50 Temas)</h2>
+        <div class="grid-container" id="container-mates"></div>
+    </section>
+</div>
+
+<div class="footer">
+    Creado para la formación de jóvenes talentos. Todos los contenidos basados en literatura clásica de ajedrez.
+</div>
+
+<script>
+    const data = {
+        movimientos: ["El Rey", "La Dama", "La Torre", "El Alfil", "El Caballo", "El Peón"],
+        reglas: ["Enroque Corto/Largo", "Captura al Paso", "Promoción del Peón", "Jaque y Jaque Mate", "Tablas y Ahogado"],
+        tacticas: [
+            "El Doble", "La Clavada", "La Enfilada", "Ataque Descubierto", "Jaque Doble", 
+            "Pieza Sobrecargada", "Desviación", "Atracción", "Interferencia", "Despeje de Casilla",
+            "Rayos X", "Pieza Atrapada", "La Intermedia", "Sacrificio en h7", "Molinito",
+            "Eliminación del Defensor", "Bloqueo", "Auto-bloqueo", "Rayos X Defensivos", "Peón Pasado",
+            "Simplificación", "Ataque de Minorías", "Rey en el centro", "Debilidad de color", "Salto del Tigre",
+            "Ataque de Dama", "Pincho de Alfil", "Torre en 7ma", "Peón en 6ta", "Maniobra de Distracción",
+            "Red de Mate", "Sacrificio de Calidad", "Desbloqueo", "Escalera de Táctica", "Ataque de Peón",
+            "Rey Expuesto", "Debilidad de Pasillo", "Ataque de Piezas Menores", "Sobrecarga", "Punto de Ruptura",
+            "Pieza Colgante", "Diagonal Larga", "Cambio Favorable", "Combinación", "Ataque al Enroque",
+            "Sacrificio de Dama", "Ataque de Flanco", "Centralización", "Peón de Dama Aislado", "Pareja de Alfiles"
+        ],
+        mates: [
+            "Mate del Pasillo", "Mate del Pastor", "Mate del Loco", "Mate de la Escalera", "Mate de Anastasia",
+            "Mate de Boden", "Mate de Blackburne", "Mate de Morphy", "Mate de Pillsbury", "Mate de Damiano",
+            "Mate de Légal", "Mate de la Coz", "Mate de Lolli", "Mate de Greco", "Mate de la Ópera",
+            "Mate del Árabe", "Mate del Beso de la Dama", "Mate de la Golondrina", "Mate de Charreteras", "Mate de Guerridon",
+            "Mate de la Cola de Milano", "Mate de David y Goliat", "Mate de Alfil y Caballo", "Mate de Dos Alfiles", "Mate de Dos Torres",
+            "Mate de la Retirada", "Mate en f7", "Mate de Rayos X", "Mate de Torre Astuta", "Mate de Peón Valiente",
+            "Mate de Columna Abierta", "Mate de Enroque Destruido", "Mate de Dama Infiltrada", "Mate de Rey Errante", "Mate de Pasillo Lateral",
+            "Mate de Clavada", "Mate de Jaque Doble", "Mate de Casillas Negras", "Mate de Casillas Blancas", "Mate de Caballo Saltador",
+            "Mate de Ahogado Forzado", "Mate en Gran Diagonal", "Mate en 7ma Fila", "Mate Indio", "Mate de Final",
+            "Mate de Peón", "Mate de Rey Solo", "Mate de Oposición", "Mate de Zugzwang", "Mate de Coronación"
+        ]
+    };
+
+    function render(list, containerId) {
+        const container = document.getElementById(containerId);
+        list.forEach(title => {
+            const box = document.createElement('div');
+            box.className = 'category-box';
+            box.innerHTML = `<h3>${title}</h3><div class="exercises"></div>`;
+            const exContainer = box.querySelector('.exercises');
+            
+            for(let i=1; i<=5; i++) {
+                const item = document.createElement('div');
+                item.className = 'exercise-item';
+                item.innerHTML = `<div class="check-box"></div><span>Ejercicio ${i}: Práctica de ${title}</span>`;
+                item.onclick = function() {
+                    this.classList.toggle('completed');
+                    updateProgress();
+                };
+                exContainer.appendChild(item);
+            }
+            container.appendChild(box);
+        });
+    }
+
+    function updateProgress() {
+        const total = document.querySelectorAll('.exercise-item').length;
+        const completed = document.querySelectorAll('.exercise-item.completed').length;
+        const percent = Math.round((completed / total) * 100);
+        document.getElementById('progress').style.width = percent + '%';
+        document.getElementById('progress-text').innerText = percent;
+    }
+
+    window.onload = () => {
+        render(data.movimientos, 'container-movimientos');
+        render(data.reglas, 'container-reglas');
+        render(data.tacticas, 'container-tacticas');
+        render(data.mates, 'container-mates');
+    };
+</script>
+
+</body>
+</html>
